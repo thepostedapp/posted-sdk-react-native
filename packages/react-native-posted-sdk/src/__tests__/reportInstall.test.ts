@@ -133,6 +133,21 @@ describe("reportInstall", () => {
     expect(sentBody().clickId).toBe("0192-bridge-click");
   });
 
+  it.each([
+    ["a stray % next to the click id", "utm_content=50%&click_id=abc", "abc"],
+    ["a stray % in an encoded referrer", "utm_content%3D50%%26click_id%3Dabc", "abc"],
+    ["a stray % and no click id", "utm_source=google&utm_content=50%", undefined],
+    ["an encoded referrer", "utm_source%3Dposted%26click_id%3Dabc", "abc"],
+  ])("still reports the install with %s", async (_case, referrer, clickId) => {
+    (Application.getInstallReferrerAsync as jest.Mock).mockResolvedValueOnce(referrer);
+    const storage = makeStorage();
+    await reportInstall({ apiKey: "key", appID: "app_android", storage });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(sentBody().clickId).toBe(clickId);
+    expect(storage._store[FLAG_KEY]).toBe("true");
+  });
+
   describe("install source", () => {
     const dev = __DEV__;
     const setDev = (value: boolean) => {

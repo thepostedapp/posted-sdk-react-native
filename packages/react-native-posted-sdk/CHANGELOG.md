@@ -2,6 +2,13 @@
 
 All notable changes to `@posted-sdk/react-native` are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- **Android:** a Play install referrer with a stray `%` no longer stops the
+  install report. Before, the report failed on every launch and was never sent.
+
 ## [1.1.1]
 
 ### Changed
